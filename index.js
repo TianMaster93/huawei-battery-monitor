@@ -214,7 +214,7 @@ async function startService() {
                 const payload = { device_info: deviceInfo, telemetry, status: "Success", timestamp: new Date().toISOString() };
                 mqttClient.publish(`${CONFIG.mqtt.baseTopic}/state`, JSON.stringify(payload));
 
-                process.stdout.write(`\r[${new Date().toLocaleTimeString()}] SOC: ${telemetry.soc}% | V: ${telemetry.battery_voltage}V | A: ${telemetry.current}A    `);
+                console.log(`[${new Date().toLocaleTimeString()}] SOC: ${telemetry.soc}% | V: ${telemetry.battery_voltage}V | A: ${telemetry.current}A`);
             } catch (err) {
                 consecutiveErrors++;
                 console.error(`\n[ERROR] Polling failed (${consecutiveErrors}/3):`, err.message);
