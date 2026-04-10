@@ -1,0 +1,14 @@
+{
+  "name": "esm-battery-node-reader",
+  "version": "1.0.0",
+  "description": "Lector de baterías Huawei ESM Modbus RTU",
+  "main": "index.js",
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "dotenv": "^16.4.0",
+    "mqtt": "^5.0.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  }
+}

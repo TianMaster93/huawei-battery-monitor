@@ -1,0 +1,24 @@
+services:
+  huawei-battery-mqtt:
+    build: .
+    container_name: huawei-battery-mqtt
+    restart: always
+    privileged: true
+    devices:
+      - "${SERIAL_PORT:-/dev/ttyUSB1}:/dev/ttyUSB1"
+    environment:
+      - SERIAL_PORT=/dev/ttyUSB1 # Serial port path (e.g., COMX on Windows, /dev/ttyUSBX on Linux)
+      - BAUD_RATE=9600 # Standard baud rate for Huawei ESM
+      - SLAVE_ID=214 # Battery Modbus ID (214 typically)
+      - DATA_BITS=8
+      - STOP_BITS=1
+      - PARITY=none
+      - TIMEOUT=2000 # Modbus response timeout in milliseconds
+
+      # MQTT Configuration for Home Assistant
+      - MQTT_HOST=homeassistant.local
+      - MQTT_PORT=1883
+      - MQTT_USER=mqtt_user
+      - MQTT_PASS=mqtt_password
+      - MQTT_BASE_TOPIC=huawei_battery_214
+      - POLL_INTERVAL=5000 # Data polling interval in milliseconds
