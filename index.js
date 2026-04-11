@@ -160,15 +160,24 @@ async function getTelemetry(port) {
         for (let i = 0; i < 7; i++) regs.push(resp.readUInt16BE(3 + i * 2));
         let currentRaw = regs[2];
         if (currentRaw > 32767) currentRaw -= 65536;
-        const current = currentRaw * 0.01;
-        return {
-            battery_voltage: parseFloat((regs[0] * 0.01).toFixed(2)),
-            pack_voltage: parseFloat((regs[1] * 0.01).toFixed(2)),
-            current: parseFloat(current.toFixed(2)),
-            soc: regs[3],
-            soh: regs[4],
-            state: current > 0.05 ? "Charging" : (current < -0.05 ? "Discharging" : "Idle")
+        const currentVal = parseFloat((currentRaw * 0.01).toFixed(2));
+
+        const battery_voltage = parseFloat((regs[0] * 0.01).toFixed(2));
+        const pack_voltage = parseFloat((regs[1] * 0.01).toFixed(2));
+        const soc = regs[3];
+        const soh = regs[4];
+
+        const telemetry = {
+            state: currentVal > 0.05 ? "Charging" : (currentVal < -0.05 ? "Discharging" : "Idle")
         };
+
+        if (battery_voltage >= 30 && battery_voltage <= 70) telemetry.battery_voltage = battery_voltage;
+        if (pack_voltage >= 30 && pack_voltage <= 70) telemetry.pack_voltage = pack_voltage;
+        if (currentVal >= -300 && currentVal <= 300) telemetry.current = currentVal;
+        if (soc >= 0 && soc <= 100) telemetry.soc = soc;
+        if (soh >= 0 && soh <= 100) telemetry.soh = soh;
+
+        return telemetry;
     }
     throw new Error("Invalid telemetry response");
 }
@@ -212,9 +221,8 @@ async function startService() {
                 consecutiveErrors = 0;
 
                 const payload = { device_info: deviceInfo, telemetry, status: "Success", timestamp: new Date().toISOString() };
+                console.log(payload);
                 mqttClient.publish(`${CONFIG.mqtt.baseTopic}/state`, JSON.stringify(payload));
-
-                console.log(`[${new Date().toLocaleTimeString()}] SOC: ${telemetry.soc}% | V: ${telemetry.battery_voltage}V | A: ${telemetry.current}A`);
             } catch (err) {
                 consecutiveErrors++;
                 console.error(`\n[ERROR] Polling failed (${consecutiveErrors}/3):`, err.message);
