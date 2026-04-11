@@ -173,7 +173,7 @@ async function getTelemetry(port) {
 
         if (battery_voltage >= 30 && battery_voltage <= 70) telemetry.battery_voltage = battery_voltage;
         if (pack_voltage >= 30 && pack_voltage <= 70) telemetry.pack_voltage = pack_voltage;
-        if (currentVal >= -300 && currentVal <= 300) telemetry.current = currentVal;
+        if (currentVal >= -100 && currentVal <= 100) telemetry.current = currentVal;
         if (soc >= 0 && soc <= 100) telemetry.soc = soc;
         if (soh >= 0 && soh <= 100) telemetry.soh = soh;
 
